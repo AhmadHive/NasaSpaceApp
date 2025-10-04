@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Valve Control System | Mars 101</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2D2448;
+            --primary-dark: #1E1835;
+            --primary-light: #3D3263;
+            --secondary: #6D5BA6;
+            --accent: #8A7AC0;
+            --text-primary: #FFFFFF;
+            --text-secondary: #E0E0E0;
+            --text-muted: #B0B0B0;
+            --background: #0F0D18;
+            --card-bg: #1A1625;
+            --success: #27AE60;
+            --warning: #F39C12;
+            --danger: #E74C3C;
+            --border-radius: 12px;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(45, 36, 72, 0.4) 0%, transparent 20%),
+                radial-gradient(circle at 85% 30%, rgba(109, 91, 166, 0.3) 0%, transparent 20%);
+        }
+
+        .navbar {
+            background: rgba(26, 22, 37, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid var(--primary-light);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .logo i {
+            color: var(--secondary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--text-primary);
+            background: var(--primary-light);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .system-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .system-header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .system-header p {
+            color: var(--text-secondary);
+            font-size: 1.2rem;
+        }
+
+        .control-panel {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 3rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--primary-light);
+            margin-bottom: 2rem;
+        }
+
+        .slider-section {
+            margin-bottom: 3rem;
+        }
+
+        .slider-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .slider-header h3 {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .slider-header i {
+            color: var(--secondary);
+        }
+
+        .pressure-value {
+            background: linear-gradient(135deg, var(--secondary), var(--accent));
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(109, 91, 166, 0.3);
+        }
+
+        .slider-container {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .form-range {
+            width: 100%;
+            height: 20px;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--danger), var(--warning), var(--success));
+            outline: none;
+            -webkit-appearance: none;
+            cursor: pointer;
+        }
+
+        .form-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: var(--text-primary);
+            border: 4px solid var(--secondary);
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            transition: var(--transition);
+        }
+
+        .form-range::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(109, 91, 166, 0.5);
+        }
+
+        .pressure-indicator {
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            padding: 2rem;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin: 2rem 0;
+            border: 1px solid var(--accent);
+        }
+
+        .pressure-bar {
+            width: 100%;
+            height: 40px;
+            background: rgba(26, 22, 37, 0.5);
+            border-radius: 20px;
+            margin: 1.5rem 0;
+            overflow: hidden;
+            border: 2px solid var(--primary-light);
+        }
+
+        .pressure-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success), var(--warning), var(--danger));
+            border-radius: 18px;
+            transition: width 0.5s ease;
+            width: 50%;
+            position: relative;
+        }
+
+        .pressure-fill::after {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: var(--text-primary);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        .pressure-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-top: 1rem;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .status-card {
+            background: var(--primary-dark);
+            border: 2px solid var(--primary-light);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            text-align: center;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--primary-light);
+            transition: var(--transition);
+        }
+
+        .status-card.active {
+            border-color: var(--success);
+            background: rgba(39, 174, 96, 0.1);
+        }
+
+        .status-card.active::before {
+            background: var(--success);
+        }
+
+        .status-card.warning {
+            border-color: var(--warning);
+            background: rgba(243, 156, 18, 0.1);
+        }
+
+        .status-card.warning::before {
+            background: var(--warning);
+        }
+
+        .status-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--primary-light);
+            transition: var(--transition);
+        }
+
+        .status-card.active .status-icon {
+            color: var(--success);
+        }
+
+        .status-card.warning .status-icon {
+            color: var(--warning);
+        }
+
+        .status-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .status-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        .status-card.active .status-value {
+            color: var(--success);
+        }
+
+        .status-card.warning .status-value {
+            color: var(--warning);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--secondary), var(--primary-light));
+            color: white;
+            border: none;
+            padding: 1.25rem 2.5rem;
+            border-radius: var(--border-radius);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            box-shadow: 0 4px 15px rgba(109, 91, 166, 0.3);
+            width: 100%;
+            justify-content: center;
+            margin-top: 1rem;
+        }
+
+        .btn:hover {
+            background: linear-gradient(135deg, var(--accent), var(--secondary));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(109, 91, 166, 0.4);
+        }
+
+        .history-panel {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            border: 1px solid var(--primary-light);
+        }
+
+        .history-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--primary-light);
+        }
+
+        .history-header h3 {
+            font-size: 1.5rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .history-header i {
+            color: var(--secondary);
+        }
+
+        .history-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .history-item {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 2rem;
+            padding: 1.25rem;
+            background: rgba(61, 50, 99, 0.3);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--primary-light);
+            transition: var(--transition);
+        }
+
+        .history-item:hover {
+            background: rgba(109, 91, 166, 0.2);
+            border-color: var(--secondary);
+        }
+
+        .history-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .history-status {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-open {
+            background: rgba(39, 174, 96, 0.2);
+            color: var(--success);
+        }
+
+        .status-closed {
+            background: rgba(231, 76, 60, 0.2);
+            color: var(--danger);
+        }
+
+        .history-time {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .nav-links {
+                gap: 1rem;
+            }
+            
+            .container {
+                padding: 1rem;
+            }
+            
+            .system-header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .control-panel {
+                padding: 2rem;
+            }
+            
+            .slider-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .history-item {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{% url 'dashboard' %}" class="logo">
+                <i class="fas fa-planet-ringed"></i>
+                Mars 101
+            </a>
+            <ul class="nav-links">
+                <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+                <li><a href="{% url 'city_component_blog' %}">Components</a></li>
+                <li><a href="{% url 'analyze_image' %}">Image Analysis</a></li>
+                <li><a href="{% url 'releave_volve' %}" class="active">Pressure Control</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="system-header">
+            <h1>Advanced Valve Control System</h1>
+            <p>Precision atmospheric pressure management for Mars habitat</p>
+        </div>
+
+        <form method="POST" class="control-panel">
+            {% csrf_token %}
+            
+            <div class="slider-section">
+                <div class="slider-header">
+                    <h3><i class="fas fa-wind"></i> Air Pressure Control</h3>
+                    <div class="pressure-value" id="airValueDisplay">900 Pa</div>
+                </div>
+                
+                <div class="slider-container">
+                    <input type="range" 
+                           class="form-range" 
+                           id="airSlider"
+                           name="Air" 
+                           min="800" 
+                           max="1200" 
+                           value="900"
+                           oninput="updateAirValue(this.value)">
+                    
+                    <div class="slider-labels">
+                        <span>800 Pa (Low)</span>
+                        <span>1000 Pa (Optimal)</span>
+                        <span>1200 Pa (High)</span>
+                    </div>
+                </div>
+            </div>
+
+            {{ form.volve }}
+            {{ form.moxi }}
+
+            <div class="pressure-indicator">
+                <h3><i class="fas fa-tachometer-alt"></i> Current Pressure Analysis</h3>
+                <div class="pressure-bar">
+                    <div class="pressure-fill" id="pressureFill"></div>
+                </div>
+                <div class="pressure-text" id="pressureText">Optimal Pressure Range</div>
+            </div>
+
+            <div class="status-grid">
+                <div class="status-card" id="valveCard">
+                    <i class="fas fa-fan status-icon"></i>
+                    <h3>Main Valve Status</h3>
+                    <div class="status-value" id="valveStatus">CLOSED</div>
+                </div>
+                
+                <div class="status-card" id="moxiCard">
+                    <i class="fas fa-filter status-icon"></i>
+                    <h3>MOXIE System Status</h3>
+                    <div class="status-value" id="moxiStatus">CLOSED</div>
+                </div>
+                
+                <div class="status-card" id="systemCard">
+                    <i class="fas fa-shield-alt status-icon"></i>
+                    <h3>System Integrity</h3>
+                    <div class="status-value" id="systemStatus">STABLE</div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn">
+                <i class="fas fa-save"></i>
+                Apply Pressure Settings
+            </button>
+        </form>
+
+        {% if last_record %}
+        <div class="history-panel">
+            <div class="history-header">
+                <h3><i class="fas fa-history"></i> Last System Reading</h3>
+            </div>
+            <div class="history-grid">
+                <div class="history-item">
+                    <div>
+                        <strong>Air Pressure</strong>
+                        <div class="history-value">{{ last_record.Air }} Pa</div>
+                    </div>
+                    <div class="history-status {% if last_record.Air >= 950 and last_record.Air <= 1050 %}status-open{% else %}status-closed{% endif %}">
+                        {% if last_record.Air >= 950 and last_record.Air <= 1050 %}Optimal{% else %}Adjust{% endif %}
+                    </div>
+                    <div class="history-time">{{ last_record.created_at|default:"--" }}</div>
+                </div>
+                <div class="history-item">
+                    <div>
+                        <strong>Main Valve</strong>
+                        <div class="history-value">{{ last_record.volve|yesno:"OPEN,CLOSED" }}</div>
+                    </div>
+                    <div class="history-status {% if last_record.volve %}status-open{% else %}status-closed{% endif %}">
+                        {{ last_record.volve|yesno:"ACTIVE,INACTIVE" }}
+                    </div>
+                    <div class="history-time">{{ last_record.created_at|default:"--" }}</div>
+                </div>
+                <div class="history-item">
+                    <div>
+                        <strong>MOXIE System</strong>
+                        <div class="history-value">{{ last_record.moxi|yesno:"OPEN,CLOSED" }}</div>
+                    </div>
+                    <div class="history-status {% if last_record.moxi %}status-open{% else %}status-closed{% endif %}">
+                        {{ last_record.moxi|yesno:"ACTIVE,INACTIVE" }}
+                    </div>
+                    <div class="history-time">{{ last_record.created_at|default:"--" }}</div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function updateAirValue(value) {
+            
+            document.getElementById('airValueDisplay').textContent = value + ' Pa';
+            
+            
+            const pressurePercent = ((value - 800) / 400) * 100;
+            document.getElementById('pressureFill').style.width = pressurePercent + '%';
+            
+            
+            const pressureText = document.getElementById('pressureText');
+            const pressureFill = document.getElementById('pressureFill');
+            const systemCard = document.getElementById('systemCard');
+            const systemStatus = document.getElementById('systemStatus');
+            
+            if (value >= 950 && value <= 1050) {
+                pressureText.textContent = 'Optimal Pressure Range';
+                pressureText.style.color = 'var(--success)';
+                pressureFill.style.background = 'linear-gradient(90deg, var(--success), var(--success))';
+                systemCard.className = 'status-card active';
+                systemStatus.textContent = 'OPTIMAL';
+            } else if (value >= 900 && value < 950 || value > 1050 && value <= 1100) {
+                pressureText.textContent = 'Moderate Pressure - Monitoring';
+                pressureText.style.color = 'var(--warning)';
+                pressureFill.style.background = 'linear-gradient(90deg, var(--success), var(--warning))';
+                systemCard.className = 'status-card warning';
+                systemStatus.textContent = 'MONITOR';
+            } else {
+                pressureText.textContent = 'Critical Pressure - Adjustment Required';
+                pressureText.style.color = 'var(--danger)';
+                pressureFill.style.background = 'linear-gradient(90deg, var(--warning), var(--danger))';
+                systemCard.className = 'status-card';
+                systemStatus.textContent = 'CRITICAL';
+            }
+            
+            updateValveStatus(value);
+        }
+
+        function updateValveStatus(airValue) {
+            const valveCard = document.getElementById('valveCard');
+            const valveStatus = document.getElementById('valveStatus');
+            const moxiCard = document.getElementById('moxiCard');
+            const moxiStatus = document.getElementById('moxiStatus');
+            
+            
+            if (airValue > 1050) {
+                valveCard.classList.add('active');
+                valveStatus.textContent = 'OPEN';
+                moxiCard.classList.remove('active');
+                moxiStatus.textContent = 'CLOSED';
+            } 
+            else if (airValue < 950) {
+                valveCard.classList.remove('active');
+                valveStatus.textContent = 'CLOSED';
+                moxiCard.classList.add('active');
+                moxiStatus.textContent = 'OPEN';
+            } else {
+                valveCard.classList.remove('active');
+                valveStatus.textContent = 'CLOSED';
+                moxiCard.classList.remove('active');
+                moxiStatus.textContent = 'CLOSED';
+            }
+        }
+
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const initialValue = document.getElementById('airSlider').value;
+            updateAirValue(initialValue);
+            
+            
+            const statusCards = document.querySelectorAll('.status-card');
+            statusCards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.style.animation = 'fadeInUp 0.5s ease forwards';
+            });
+        });
+
+        
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInUp {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
